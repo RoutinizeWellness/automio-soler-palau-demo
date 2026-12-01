@@ -129,7 +129,9 @@ var h='<div class="util"><div class="wrap"><span><b>Dades d’exemple.</b> Demo 
 h+='<header class="head"><div class="wrap"><a class="logo" href="#'+(prov?'p-inicio':'b-resum')+'"><img src="assets/logo.png" alt="S&amp;P"><span><b>Portal de proveïdors</b><small>Soler &amp; Palau</small></span></a>';
 h+='<form class="search" data-act="pal"><input readonly placeholder="Comanda, proveïdor, factura o referència" aria-label="Cerca"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7.5"/><path d="m21 21-4.4-4.4"/></svg></form>';
 h+='<div class="head-r">'+(prov?'<label class="selw"><small>Demo: canvia de compte</small><select id="supSel">'+SUP.map(function(s){return '<option value="'+s.id+'"'+(s.id===VIEW.sup?' selected':'')+'>'+esc(s.n)+'</option>'}).join('')+'</select></label>':'')+BELLB()+'</div></div></header>';
-h+='<nav class="nav"><div class="wrap">'+nav.map(function(n){var b=badge(n[0]);return '<a href="#'+n[0]+'" class="'+(on===n[0]?'on':'')+'"><span>'+n[1]+'</span>'+(b?'<span class="n">'+b+'</span>':'')+'</a>'}).join('')+'</div></nav>';
+var VIS=prov?7:6;var navh=nav.map(function(n,ix){var b=badge(n[0]);return '<a href="#'+n[0]+'" class="'+(on===n[0]?'on':'')+(ix>=VIS?' ov':'')+'"><span>'+n[1]+'</span>'+(b?'<span class="n">'+b+'</span>':'')+'</a>'}).join('');
+var rest=nav.slice(VIS);var restOn=rest.some(function(n){return n[0]===on});var restN=rest.reduce(function(s,n){return s+(+badge(n[0])||0)},0);
+h+='<nav class="nav"><div class="wrap">'+navh+(rest.length?'<span class="mas"><button class="'+(restOn?'on':'')+'" data-more="1">Més ▾'+(restN?' <span class="n">'+restN+'</span>':'')+'</button><div class="mega"><div class="mg-t">Més seccions</div><div class="mg-g">'+rest.map(function(n){var b=badge(n[0]);return '<a href="#'+n[0]+'" class="'+(on===n[0]?'on':'')+'"><b>'+n[1]+'</b>'+(b?'<span class="n">'+b+'</span>':'')+'</a>'}).join('')+'</div></div></span>':'')+'</div></nav>';
 h+='<div class="sb-banner"><div class="wrap"><span class="sb-mark">PROVES</span><b>Entorn de proves.</b> Proveïdors, comandes, xifres i dates són inventats i no provenen de cap sistema de S&amp;P. Res no surt a l’exterior.</div></div>';
 h+='<main class="wrap page-wrap"><div class="top"><div class="ph"><div class="bc">Inici › '+(prov?'Proveïdor':'Compres')+'</div><h1 id="ttl">'+TITLES[VIEW.route]+'</h1><div class="crumb">'+(prov?'Compte de proveïdor':'Compres S&amp;P')+' · '+fdl(TODAY)+'</div></div><span class="sp"></span>'+TOPR()+'</div><div class="page" id="page"></div></main>';
 h+='<footer class="foot"><div class="wrap"><b>Soler &amp; Palau · Portal de proveïdors (demo)</b><span>SAP continua sent la font de la veritat. Aquesta pàgina no escriu a cap sistema real.</span></div></footer>';
@@ -203,7 +205,7 @@ function pInicio(){var s=sup(VIEW.sup);var sc=score(s);var pend=ORD.filter(funct
 function pDocs(){var s=sup(VIEW.sup);return '<div class="card"><h3>Documentació de '+esc(s.n)+'</h3><div class="sub">Exemple de documents que compres podria demanar. Pujar un fitxer aquí és simulat.</div>'+DOCS.map(function(d,i){var k=s.id+i;var up=DOCST[k];var st=up?'Vigent · pujat avui':d[1];var c=up?'p-ok':(d[1]==='Vigent'?'p-ok':(d[1]==='Falta'?'p-bad':'p-warn'));return '<div style="display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line2)"><div style="flex:1"><b>'+d[0]+'</b><div class="mut sm">'+(d[2]&&!up?'Caduca el '+fd(addD(TODAY,d[2])):(up?'Pendent de revisió per S&amp;P':'Sense document'))+'</div></div><span class="pill '+c+'">'+st+'</span>'+((up||d[1]==='Vigent')?'':'<button class="btn sm pri" data-act="subir" data-k="'+k+'">Pujar</button>')+'</div>'}).join('')+'</div>'}
 /* --- RENDER --- */
 function content(){var r=VIEW.route;if(r==='resumen')return pResumen();if(r==='pedidos')return pComandas(false);if(r==='programacion')return pProg(false);if(r==='evaluacion')return pEval();if(r==='sap')return pSap();if(r==='proveedor')return pFicha(null,false);if(r==='p-inicio')return pInicio();if(r==='p-pedidos')return pComandas(true);if(r==='p-prog')return pProg(true);if(r==='p-eval')return pFicha(VIEW.sup,true);if(r==='p-docs')return pDocs();if(r==='b-8d')return p8d(false);if(r==='p-8d')return p8d(true);if(r==='b-qual')return pBqual();if(r==='p-qual')return pQual();if(r==='b-ctr')return pCtr(false);if(r==='p-ctr')return pCtr(true);if(r==='b-rec')return pBrec();if(r==='b-fact')return pBfact();if(r==='b-msg')return pBmsg();if(r==='b-sup')return pBsup();if(r==='b-inf')return pInf();if(r==='b-act')return pAct();if(r==='b-adm')return pAdm();if(r==='p-asn')return pAsn();if(r==='p-fact')return pFact();if(r==='p-rfq')return pRfq();if(r==='p-perfil')return pPerfil();if(r==='p-msg')return pMsg();if(r==='b-aprov')return pAprov();if(r==='b-rfq')return pBrfq();VIEW.route='resumen';return pResumen()}
-function render(keep){sv();var y=window.scrollY;if(VIEW.route==='login'){$('#root').innerHTML=loginHtml();window.scrollTo(0,0);return}if(!TITLES[VIEW.route]){VIEW.route=VIEW.mode==='prov'?'p-inicio':'resumen'}shell();$('#page').innerHTML=content();if(keep)window.scrollTo(0,y);else window.scrollTo(0,0)}
+function render(keep){sv();var y=window.scrollY;if(VIEW.route==='login'){$('#root').innerHTML=loginHtml();window.scrollTo(0,0);return}if(!TITLES[VIEW.route]){VIEW.route=VIEW.mode==='prov'?'p-inicio':'resumen'}shell();$('#page').innerHTML=content();try{enh()}catch(e){void 0}if(keep)window.scrollTo(0,y);else window.scrollTo(0,0)}
 /* ===== PORTAL DEL PROVEÏDOR: pantalles ===== */
 IC.t='<svg viewBox="0 0 24 24"><path d="M3 6h11v10H3zM14 9h4l3 3v4h-7M7 19a2 2 0 100-4 2 2 0 000 4zM17 19a2 2 0 100-4 2 2 0 000 4z"/></svg>';
 IC.m='<svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg>';
@@ -513,4 +515,32 @@ document.addEventListener('change',function(e){var t=e.target;if(t.id==='fSup'){
 document.addEventListener('keydown',function(e){if(e.key==='Escape')closeDr()});
 window.addEventListener('hashchange',function(){parse();closeDr();if(VIEW.route!=='pedidos'&&VIEW.route!=='p-pedidos'){}render()});
 parse();render();
+
+/* --- fase 4d: millores de taules, Més, aprovacions --- */
+function enh(){
+ var pg=document.getElementById('page');if(!pg)return;
+ [].forEach.call(pg.querySelectorAll('.tw'),function(tw,ti){var t=tw.querySelector('table');if(!t||t.dataset.enh)return;t.dataset.enh=1;
+  var rows=[].slice.call(t.querySelectorAll('tbody tr'));
+  var hr=t.querySelector('thead tr');if(hr){var th=document.createElement('th');th.className='cbc';th.innerHTML='<input type="checkbox" class="selcb selall" aria-label="Selecciona-ho tot">';hr.insertBefore(th,hr.firstChild)}
+  rows.forEach(function(r){var td=document.createElement('td');td.className='cbc';td.innerHTML='<input type="checkbox" class="selcb" aria-label="Selecciona la fila">';r.insertBefore(td,r.firstChild)});
+  var bar=document.createElement('div');bar.className='tbar';bar.innerHTML='<span class="tcount"><b>'+rows.length+'</b> files</span><span class="tsel"></span><span class="sp"></span><button class="btn sm" data-exp="'+ti+'">Exporta</button>';
+  tw.parentNode.insertBefore(bar,tw);bar.__t=t;});
+ if(VIEW.route==='b-aprov'&&!pg.querySelector('.aside-ap')){
+  var cards=[].slice.call(pg.querySelectorAll('.card'));var tot=0;var rowsH=cards.map(function(c){var h=c.querySelector('h3');if(!h)return '';var m=/(\d+)\s*$/.exec(h.textContent.trim());var n=m?+m[1]:0;tot+=n;return '<tr><td>'+esc(h.textContent.replace(/\s*\d+\s*$/,'').replace('●','').trim())+'</td><td class="num">'+n+'</td></tr>'}).join('');
+  var wrap=document.createElement('div');wrap.className='ap-grid';var left=document.createElement('div');while(pg.firstChild)left.appendChild(pg.firstChild);
+  var side=document.createElement('div');side.className='aside-ap';
+  side.innerHTML='<div class="card"><h3>Resum de la safata</h3><table class="mini"><tbody>'+rowsH+'<tr class="tot"><td>Pendents d’aprovar</td><td class="num">'+tot+'</td></tr></tbody></table></div><div class="card"><h3>Regles d’aprovació <span class="pill p-grey">exemple</span></h3><div class="sub">Configuració fictícia per a la demo. A producció la defineix Compres.</div><table class="mini"><thead><tr><th>Condició</th><th>Nivell</th><th>SLA</th></tr></thead><tbody><tr><td>Canvi de data fins a 3 dies</td><td>Comprador</td><td>24 h</td></tr><tr><td>Més de 3 dies o material en risc</td><td>Responsable de Compres</td><td>24 h</td></tr><tr><td>Canvi d’IBAN</td><td>Responsable + verificació per telèfon</td><td>48 h</td></tr><tr><td>Document de qualitat</td><td>Qualitat</td><td>48 h</td></tr></tbody></table></div>';
+  wrap.appendChild(left);wrap.appendChild(side);pg.appendChild(wrap)}
+}
+document.addEventListener('click',function(e){var t=e.target;
+ if(t.classList&&t.classList.contains('selcb')){e.stopPropagation();var tb=t.closest('table');if(t.classList.contains('selall')){[].forEach.call(tb.querySelectorAll('tbody .selcb'),function(c){c.checked=t.checked})}
+  var n=tb.querySelectorAll('tbody .selcb:checked').length;var bar=tb.closest('.tw').previousSibling;if(bar&&bar.querySelector){var s=bar.querySelector('.tsel');s.textContent=n?n+' seleccionades':'';bar.classList.toggle('has',!!n);var ex=bar.querySelector('[data-exp]');ex.textContent=n?'Exporta la selecció':'Exporta'}return}
+ var ex=t.closest&&t.closest('[data-exp]');if(ex){e.stopPropagation();var bar=ex.parentNode;var tb=bar.__t;var chk=[].slice.call(tb.querySelectorAll('tbody tr')).filter(function(r){return r.querySelector('.selcb:checked')});var rs=chk.length?chk:[].slice.call(tb.querySelectorAll('tbody tr'));
+  var head=[].slice.call(tb.querySelectorAll('thead th')).slice(1).map(function(h){return h.textContent.trim()});
+  var data=[head].concat(rs.map(function(r){return [].slice.call(r.children).slice(1).map(function(c){return c.textContent.replace(/\s+/g,' ').trim()})}));
+  csvDl((TITLES[VIEW.route]||'llistat').toLowerCase().replace(/[^a-z0-9]+/g,'-')+'-demo.csv',data);return}
+ var mo=t.closest&&t.closest('[data-more]');if(mo){e.stopPropagation();document.querySelector('.mas').classList.toggle('open');return}
+ var m=document.querySelector('.mas.open');if(m&&!(t.closest&&t.closest('.mega')))m.classList.remove('open');
+},true);
+
 })();
