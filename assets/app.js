@@ -483,6 +483,7 @@ document.addEventListener('keydown',function(e){if((e.ctrlKey||e.metaKey)&&e.key
 document.addEventListener('input',function(e){if(e.target.id==='palq')palRender(e.target.value)});
 document.addEventListener('click',function(e){var p=document.getElementById('pal');if(p&&e.target===p)palClose()});
 
+document.addEventListener('change',function(e){var t=e.target;if(t.classList&&t.classList.contains('tf')){var tt=t.closest('.tbar').__t;tt.__st[t.getAttribute('data-f')]=t.value;tt.__st.page=0;tapply(tt)}},true);
 document.addEventListener('click',function(e){var t=e.target;var el=function(a){return t.closest('['+a+']')};var x;
 if(x=el('data-act')){var a=x.getAttribute('data-act'),id=x.getAttribute('data-id'),k=x.getAttribute('data-key')||x.getAttribute('data-k');
 FX(a,id,k);FX3(a,id,k);if(NEWACT3(a,x)||NEWACT2(a,x)||NEWACT(a,x)){return}if(a==='close'){closeDr();return}
@@ -517,28 +518,50 @@ window.addEventListener('hashchange',function(){parse();closeDr();if(VIEW.route!
 parse();render();
 
 /* --- fase 4d: millores de taules, Més, aprovacions --- */
+
+function numv(r,ii){var c=r.children[ii];return c?parseFloat(c.textContent.replace(/[^0-9,\-]/g,'').replace(',','.'))||0:0}
+function tapply(t){var s=t.__st,tb=t.querySelector('tbody');var rs=s.orig.slice();
+ if(s.sort==='old')rs.reverse();else if(s.sort==='hi')rs.sort(function(x,y){return numv(y,s.ii+1)-numv(x,s.ii+1)});else if(s.sort==='lo')rs.sort(function(x,y){return numv(x,s.ii+1)-numv(y,s.ii+1)});
+ rs.forEach(function(r){tb.appendChild(r)});
+ var vis=rs.filter(function(r){return !s.status||r.dataset.st===s.status});
+ var pages=Math.max(1,Math.ceil(vis.length/s.ps));if(s.page>=pages)s.page=pages-1;if(s.page<0)s.page=0;
+ rs.forEach(function(r){r.style.display='none'});vis.slice(s.page*s.ps,s.page*s.ps+s.ps).forEach(function(r){r.style.display=''});
+ var a=vis.length?s.page*s.ps+1:0,b=Math.min(vis.length,s.page*s.ps+s.ps);
+ t.__bar.querySelector('.tcount').innerHTML='<b>'+vis.length+'</b> files';
+ t.__pag.querySelector('.pinfo').textContent='Mostrant '+a+' a '+b+' de '+vis.length;
+ t.__pag.style.display=vis.length>s.ps?'flex':'none';
+ t.__pag.querySelector('[data-pg="-1"]').disabled=s.page===0;t.__pag.querySelector('[data-pg="1"]').disabled=s.page>=pages-1}
 function enh(){
  var pg=document.getElementById('page');if(!pg)return;
  [].forEach.call(pg.querySelectorAll('.tw'),function(tw,ti){var t=tw.querySelector('table');if(!t||t.dataset.enh)return;t.dataset.enh=1;
   var rows=[].slice.call(t.querySelectorAll('tbody tr'));
   var hr=t.querySelector('thead tr');if(hr){var th=document.createElement('th');th.className='cbc';th.innerHTML='<input type="checkbox" class="selcb selall" aria-label="Selecciona-ho tot">';hr.insertBefore(th,hr.firstChild)}
   rows.forEach(function(r){var td=document.createElement('td');td.className='cbc';td.innerHTML='<input type="checkbox" class="selcb" aria-label="Selecciona la fila">';r.insertBefore(td,r.firstChild)});
-  var bar=document.createElement('div');bar.className='tbar';bar.innerHTML='<span class="tcount"><b>'+rows.length+'</b> files</span><span class="tsel"></span><span class="sp"></span><button class="btn sm" data-exp="'+ti+'">Exporta</button>';
-  tw.parentNode.insertBefore(bar,tw);bar.__t=t;});
+  var hs=[].slice.call(t.querySelectorAll('thead th')).map(function(h){return h.textContent.trim()});
+  var si=hs.indexOf('Estat'),ii=hs.indexOf('Import');var sts=[];if(si>=0)rows.forEach(function(r){var c=r.children[si];var p=c&&c.querySelector('.pill');var s=p?p.textContent.replace('●','').trim():c.textContent.trim().split(/\s{2,}/)[0];r.dataset.st=s;if(s&&sts.indexOf(s)<0)sts.push(s)});
+  var st={rows:rows,orig:rows.slice(),page:0,ps:10,status:'',sort:'rec',ii:ii};t.__st=st;
+  var bar=document.createElement('div');bar.className='tbar';
+  bar.innerHTML='<span class="tcount"></span><span class="tsel"></span><span class="sp"></span>'+(sts.length>1?'<select class="tf" data-f="status"><option value="">Tots els estats</option>'+sts.map(function(s){return '<option>'+esc(s)+'</option>'}).join('')+'</select>':'')+'<select class="tf" data-f="sort"><option value="rec">Més recents primer</option><option value="old">Més antics primer</option>'+(ii>=0?'<option value="hi">Import més alt primer</option><option value="lo">Import més baix primer</option>':'')+'</select><span class="dens"><button data-dens="n" class="on" title="Normal">☰</button><button data-dens="c" title="Compacta">≡</button></span><button class="btn sm" data-exp="'+ti+'">Exporta</button>';
+  var pag=document.createElement('div');pag.className='tpag';pag.innerHTML='<span class="pinfo"></span><span class="sp"></span><button class="btn sm" data-pg="-1">Anterior</button><button class="btn sm" data-pg="1">Següent</button>';
+  tw.parentNode.insertBefore(bar,tw);tw.parentNode.insertBefore(pag,tw.nextSibling);bar.__t=t;pag.__t=t;t.__bar=bar;t.__pag=pag;tapply(t);});
  if(VIEW.route==='b-aprov'&&!pg.querySelector('.aside-ap')){
   var cards=[].slice.call(pg.querySelectorAll('.card'));var tot=0;var rowsH=cards.map(function(c){var h=c.querySelector('h3');if(!h)return '';var m=/(\d+)\s*$/.exec(h.textContent.trim());var n=m?+m[1]:0;tot+=n;return '<tr><td>'+esc(h.textContent.replace(/\s*\d+\s*$/,'').replace('●','').trim())+'</td><td class="num">'+n+'</td></tr>'}).join('');
-  var wrap=document.createElement('div');wrap.className='ap-grid';var left=document.createElement('div');while(pg.firstChild)left.appendChild(pg.firstChild);
+  var nap=pg.querySelectorAll('[data-act=ap2]').length;if(nap){var mb=document.createElement('div');mb.className='massbar';mb.innerHTML='<span>'+nap+' canvis de data esperant aprovació</span><button class="btn ok" data-mass="1">✓ Aprovar i enviar els '+nap+'</button>';pg.insertBefore(mb,pg.firstChild)}var wrap=document.createElement('div');wrap.className='ap-grid';var left=document.createElement('div');while(pg.firstChild)left.appendChild(pg.firstChild);
   var side=document.createElement('div');side.className='aside-ap';
   side.innerHTML='<div class="card"><h3>Resum de la safata</h3><table class="mini"><tbody>'+rowsH+'<tr class="tot"><td>Pendents d’aprovar</td><td class="num">'+tot+'</td></tr></tbody></table></div><div class="card"><h3>Regles d’aprovació <span class="pill p-grey">exemple</span></h3><div class="sub">Configuració fictícia per a la demo. A producció la defineix Compres.</div><table class="mini"><thead><tr><th>Condició</th><th>Nivell</th><th>SLA</th></tr></thead><tbody><tr><td>Canvi de data fins a 3 dies</td><td>Comprador</td><td>24 h</td></tr><tr><td>Més de 3 dies o material en risc</td><td>Responsable de Compres</td><td>24 h</td></tr><tr><td>Canvi d’IBAN</td><td>Responsable + verificació per telèfon</td><td>48 h</td></tr><tr><td>Document de qualitat</td><td>Qualitat</td><td>48 h</td></tr></tbody></table></div>';
   wrap.appendChild(left);wrap.appendChild(side);pg.appendChild(wrap)}
 }
 document.addEventListener('click',function(e){var t=e.target;
- if(t.classList&&t.classList.contains('selcb')){e.stopPropagation();var tb=t.closest('table');if(t.classList.contains('selall')){[].forEach.call(tb.querySelectorAll('tbody .selcb'),function(c){c.checked=t.checked})}
+ if(t.classList&&t.classList.contains('selcb')){e.stopPropagation();var tb=t.closest('table');if(t.classList.contains('selall')){[].forEach.call(tb.querySelectorAll('tbody tr'),function(r){var c=r.querySelector('.selcb');if(c&&r.style.display!=='none')c.checked=t.checked})}
   var n=tb.querySelectorAll('tbody .selcb:checked').length;var bar=tb.closest('.tw').previousSibling;if(bar&&bar.querySelector){var s=bar.querySelector('.tsel');s.textContent=n?n+' seleccionades':'';bar.classList.toggle('has',!!n);var ex=bar.querySelector('[data-exp]');ex.textContent=n?'Exporta la selecció':'Exporta'}return}
  var ex=t.closest&&t.closest('[data-exp]');if(ex){e.stopPropagation();var bar=ex.parentNode;var tb=bar.__t;var chk=[].slice.call(tb.querySelectorAll('tbody tr')).filter(function(r){return r.querySelector('.selcb:checked')});var rs=chk.length?chk:[].slice.call(tb.querySelectorAll('tbody tr'));
   var head=[].slice.call(tb.querySelectorAll('thead th')).slice(1).map(function(h){return h.textContent.trim()});
   var data=[head].concat(rs.map(function(r){return [].slice.call(r.children).slice(1).map(function(c){return c.textContent.replace(/\s+/g,' ').trim()})}));
   csvDl((TITLES[VIEW.route]||'llistat').toLowerCase().replace(/[^a-z0-9]+/g,'-')+'-demo.csv',data);return}
+
+ var pg=t.closest&&t.closest('[data-pg]');if(pg){e.stopPropagation();var tt=pg.parentNode.__t;tt.__st.page+=+pg.getAttribute('data-pg');tapply(tt);return}
+ var dn=t.closest&&t.closest('[data-dens]');if(dn){e.stopPropagation();var tt2=dn.closest('.tbar').__t;tt2.classList.toggle('dense',dn.getAttribute('data-dens')==='c');[].forEach.call(dn.parentNode.children,function(x){x.classList.toggle('on',x===dn)});return}
+ var ms=t.closest&&t.closest('[data-mass]');if(ms){e.stopPropagation();var n=0;for(var q=0;q<30;q++){var bb=document.querySelector('#page [data-act=ap2]');if(!bb)break;bb.click();n++}return}
  var mo=t.closest&&t.closest('[data-more]');if(mo){e.stopPropagation();document.querySelector('.mas').classList.toggle('open');return}
  var m=document.querySelector('.mas.open');if(m&&!(t.closest&&t.closest('.mega')))m.classList.remove('open');
 },true);
