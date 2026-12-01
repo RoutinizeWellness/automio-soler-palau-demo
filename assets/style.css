@@ -68,3 +68,4 @@ textarea.fi{font:inherit;resize:vertical}
 .pal{position:fixed;inset:0;background:rgba(20,16,15,.45);z-index:40;display:none;align-items:flex-start;justify-content:center;padding-top:14vh}.pal.on{display:flex}
 .palbox{width:min(560px,92vw);background:#fff;border-radius:10px;padding:12px;box-shadow:0 16px 44px rgba(0,0,0,.25)}.palit{padding:9px 10px;border-radius:6px;cursor:pointer;font-size:14px}.palit:hover{background:var(--bg)}
 .top .btn.sm{white-space:nowrap}
+@media(max-width:860px){.top{flex-wrap:wrap;row-gap:8px}.top h1{flex:1 1 100%}.top .btn{padding:6px 10px}}
